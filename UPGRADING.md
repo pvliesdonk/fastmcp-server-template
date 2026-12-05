@@ -311,7 +311,7 @@ Steps: [upgrading/v11.5.md](upgrading/v11.5.md).
 
 Steps: [upgrading/v11.7.md](upgrading/v11.7.md).
 
-## Unreleased - Weekly cleanup of superseded container images
+## Unreleased - Weekly cleanup of superseded container images; packages close when done
 
 The new `.github/workflows/container-cleanup.yml` runs every Monday at 05:23
 UTC and deletes container images that the newest stable release has
@@ -337,3 +337,19 @@ alone.
 
 To opt out, disable the workflow in the Actions tab. Deleting the file only
 lasts until the next `copier update` brings it back.
+
+**Packages close when done.** Release no longer stamps the lowest-ordinal
+package with the version and closes it at every stable cut. It closes each
+package, at any ordinal, whose items all closed by the release tag, with at
+least one completed or merged. The title stays and the description records
+`Released in vX.Y.Z.` A package with open items stays open with them;
+nothing returns to backlog. The `--resume` option in the v8.2 notes is gone.
+
+1. **After updating**, open your repository's milestones and look for an
+   open milestone titled `vX.Y.Z name`: an earlier release stamped it and
+   did not finish. Release Prepare now warns about it, and no release
+   finishes it. Rename it back to `NNN name`, or close it if everything in
+   it shipped.
+2. Before your next stable cut, check Release Prepare's summary: it lists
+   the packages that cut would close and those it leaves open. To ship a
+   package without its open items, move them out of it before the cut.
