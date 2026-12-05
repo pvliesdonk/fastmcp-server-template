@@ -1175,13 +1175,11 @@ jobs:
         # runs and re-resolves. The v2- prefix retires the v1- entries written
         # while the sync was still unconditional.
         #
-        # The trade this accepts: `Packages =` lists the registry packs without
-        # an @version, which .vale.ini.jinja calls intentional ("keeps style
-        # rules current"). On a cache hit the gate now lints against the packs
-        # as they were when the key was first written, not the latest release.
-        # That is the point — it is what stops an upstream rule landing mid-PR
-        # and failing a gate on prose nobody touched — but it means a rule
-        # refresh happens when .vale.ini.jinja changes, not continuously.
+        # `Packages =` pins every pack to a release URL, so a cache miss
+        # re-syncs the same packs a hit restores: an upstream release cannot
+        # land mid-PR and fail the gate on prose nobody touched. Moving a pack
+        # is an edit to its URL in .vale.ini.jinja, together with the Vale pin
+        # in ci.yml.jinja when the new release needs a newer Vale.
         #
         # Only the downloaded pack directories, never .vale/styles/config/ —
         # that subtree is rendered from the template and must stay
@@ -1361,19 +1359,11 @@ jobs:
             OUT=$( cd "$RENDER" && vale "${VALE_FLAGS[@]}" "${FILES[@]}" 2>&1 ) || {
               echo "$OUT"
               echo "::error::vale reports errors in $RENDER — rendered prose must be clean"
-              # Google/proselint/write-good are listed without an @version, so
-              # a sync resolves them to whatever the registry serves that day
-              # (.vale.ini.jinja calls that intentional). A rule added upstream
-              # can therefore fail this gate on a PR that touched no prose, and
-              # the message above would send the reader hunting through their
-              # own diff.
-              #
-              # The guarded sync narrows this to cache misses only: on a hit the
-              # packs are frozen at the vale-styles-v2-<hash> key and cannot
-              # move under a PR. So key the hint on what actually happened this
-              # run rather than asserting a refresh that mostly does not occur.
+              # Every pack is pinned to a release URL, so a re-sync fetches the
+              # same rules unless this PR changed a URL in .vale.ini.jinja. Say
+              # which happened, so the reader looks at the right diff.
               if [ -n "$MISSING" ]; then
-                echo "::notice::this run re-synced the style packs, so if the PR changed no prose suspect an upstream style-pack release — the registry packs carry no @version and resolve to the current release on a sync"
+                echo "::notice::this run re-synced the style packs; they are pinned by release URL, so unless this PR changed a pack URL in .vale.ini.jinja the finding is in the rendered prose"
               else
                 echo "::notice::style packs came from cache and are frozen at the vale-styles-v2 key, so an upstream pack release cannot explain this — the finding is in the rendered prose"
               fi

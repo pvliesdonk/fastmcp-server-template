@@ -311,7 +311,7 @@ Steps: [upgrading/v11.5.md](upgrading/v11.5.md).
 
 Steps: [upgrading/v11.7.md](upgrading/v11.7.md).
 
-## Unreleased - Weekly cleanup of superseded container images; packages close when done
+## Unreleased - Weekly cleanup of superseded container images; packages close when done; Vale packs pinned
 
 The new `.github/workflows/container-cleanup.yml` runs every Monday at 05:23
 UTC and deletes container images that the newest stable release has
@@ -353,3 +353,23 @@ nothing returns to backlog. The `--resume` option in the v8.2 notes is gone.
 2. Before your next stable cut, check Release Prepare's summary: it lists
    the packages that cut would close and those it leaves open. To ship a
    package without its open items, move them out of it before the cut.
+
+**Vale style packs pinned.** Since November 2026, `vale sync` fetches
+proselint and write-good releases that need Vale 3.28.1 or later. The
+template pins Vale 3.14.2, so proselint's rules stop compiling and new
+rules flag existing prose. CI hides this until its pack cache misses,
+which happens the next time anyone edits `.vale.ini`. The template now
+pins each pack to the release it used before. `.vale.ini` is seeded once,
+so `copier update` does not change yours.
+
+1. **After updating**, replace the registry names in your `.vale.ini`
+   `Packages =` line with the release URLs the template now uses, and keep
+   any packs you added:
+
+   ```ini
+   Packages = https://github.com/vale-cli/Google/releases/download/v0.7.1/Google.zip, https://github.com/vale-cli/proselint/releases/download/v0.3.4/proselint.zip, https://github.com/vale-cli/write-good/releases/download/v0.4.1/write-good.zip, https://github.com/tbhb/vale-ai-tells/releases/download/v1.9.0/ai-tells.zip
+   ```
+
+2. Run `vale sync`, then your docs Vale check. The pinned packs are the
+   ones CI has cached since September 2026, so they should report nothing
+   new.
