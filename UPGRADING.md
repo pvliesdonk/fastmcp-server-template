@@ -311,65 +311,10 @@ Steps: [upgrading/v11.5.md](upgrading/v11.5.md).
 
 Steps: [upgrading/v11.7.md](upgrading/v11.7.md).
 
-## Unreleased - Weekly cleanup of superseded container images; packages close when done; Vale packs pinned
+## v11.8 - Weekly cleanup of superseded container images; packages close when done; Vale packs pinned
 
-The new `.github/workflows/container-cleanup.yml` runs every Monday at 05:23
-UTC and deletes container images that the newest stable release has
-superseded: untagged images built before that release, which are mostly
-earlier `edge` builds, and the `vX.Y.Z-rc.N` tags whose `X.Y.Z` is that
-version or lower. Stable tags, `edge`, `latest`, `rc`, and everything built
-after the newest stable stay. A project with no stable release yet is left
-alone.
+Steps: [upgrading/v11.8.md](upgrading/v11.8.md).
 
-1. **Before the first Monday after updating**, check that the workflow can
-   delete versions. Open the package on GitHub (**Packages**, then the
-   image, then **Package settings**) and look under **Manage Actions
-   access**: the project repository must have the **Admin** role. A package
-   first pushed by this repository's own workflows usually has it already.
-   Without it the run fails with a permission error and deletes nothing.
-2. **Dispatch a dry run.** Run **Container cleanup** from the Actions tab
-   with **List what would be deleted without deleting it** left ticked, and
-   read the list in the log. The first real run clears the whole backlog at once, which can be
-   hundreds of versions.
-3. If anyone pulls an rc tag or an old `edge` digest from before your
-   newest stable release, move them to a stable tag first: those are the
-   images this deletes.
+## Unreleased
 
-To opt out, disable the workflow in the Actions tab. Deleting the file only
-lasts until the next `copier update` brings it back.
-
-**Packages close when done.** Release no longer stamps the lowest-ordinal
-package with the version and closes it at every stable cut. It closes each
-package, at any ordinal, whose items all closed by the release tag, with at
-least one completed or merged. The title stays and the description records
-`Released in vX.Y.Z.` A package with open items stays open with them;
-nothing returns to backlog. The `--resume` option in the v8.2 notes is gone.
-
-1. **After updating**, open your repository's milestones and look for an
-   open milestone titled `vX.Y.Z name`: an earlier release stamped it and
-   did not finish. Release Prepare now warns about it, and no release
-   finishes it. Rename it back to `NNN name`, or close it if everything in
-   it shipped.
-2. Before your next stable cut, check Release Prepare's summary: it lists
-   the packages that cut would close and those it leaves open. To ship a
-   package without its open items, move them out of it before the cut.
-
-**Vale style packs pinned.** Since November 2026, `vale sync` fetches
-proselint and write-good releases that need Vale 3.28.1 or later. The
-template pins Vale 3.14.2, so proselint's rules stop compiling and new
-rules flag existing prose. CI hides this until its pack cache misses,
-which happens the next time anyone edits `.vale.ini`. The template now
-pins each pack to the release it used before. `.vale.ini` is seeded once,
-so `copier update` does not change yours.
-
-1. **After updating**, replace the registry names in your `.vale.ini`
-   `Packages =` line with the release URLs the template now uses, and keep
-   any packs you added:
-
-   ```ini
-   Packages = https://github.com/vale-cli/Google/releases/download/v0.7.1/Google.zip, https://github.com/vale-cli/proselint/releases/download/v0.3.4/proselint.zip, https://github.com/vale-cli/write-good/releases/download/v0.4.1/write-good.zip, https://github.com/tbhb/vale-ai-tells/releases/download/v1.9.0/ai-tells.zip
-   ```
-
-2. Run `vale sync`, then your docs Vale check. The pinned packs are the
-   ones CI has cached since September 2026, so they should report nothing
-   new.
+_Nothing yet._

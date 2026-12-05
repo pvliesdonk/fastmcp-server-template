@@ -1,5 +1,19 @@
 # Changelog
 
+## v11.8.0 (2026-12-05)
+
+- #912 feat(vale): pin the Google, proselint and write-good style packs
+- #911 fix(apps): describe app-tool wire names through hashed_backend_name
+- #910 feat(release): close a package when it is done, at any ordinal
+- #909 feat(config-wizard): mount the ACL and bearer-tokens files read-only
+- #907 feat(config-wizard): let a dockerVolume hint ask for a read-only mount
+- #892 feat(workflows): prune container images the newest stable supersedes
+- #889 chore(deps): update docker/login-action digest to 8aa5831
+- #854 chore(deps): update dependency sonarsource/sonarqube-scan-action to v8.4.1
+- #853 chore(deps): update github/codeql-action digest to 33d7b85
+- #852 chore(deps): update anthropics/claude-code-action digest to 61a9c27
+
+
 ## v11.7.0 (2026-11-06)
 
 - #890 feat(package): ship a py.typed marker
