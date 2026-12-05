@@ -6,8 +6,8 @@ Demonstrates the fastmcp app-tool addressing pattern (>=3.2.4; the project pins 
 - Hash injection via ``hash_tool`` / ``hashed_backend_name`` from
   ``fastmcp.server.providers.addressing``.
 - ``_rewrite_spa_app_tool_calls``: validates and rewrites
-  ``app___<tool>`` source literals in the SPA HTML to the
-  ``<hex_hash>_<tool>`` wire form at module import.
+  ``app___<tool>`` source literals in the SPA HTML to the hashed wire
+  name ``hashed_backend_name`` builds, at module import.
 - ``_APP_TOOL_NAMES``: single source of truth for app-only tool names;
   three-way validation rejects drift between the set, the HTML, and the
   registration sites.
@@ -87,7 +87,13 @@ def _app_tool_meta(tool_name: str) -> dict[str, Any]:
 
 
 def _hashed(tool_name: str) -> str:
-    """Return the ``<hash>_<tool_name>`` callable name for an app-only tool."""
+    """Return the hashed wire name fastmcp addresses an app-only tool by.
+
+    ``hashed_backend_name`` owns the layout, and fastmcp 4.2 changed it
+    (4.1 returns ``<hash>_<tool>``, 4.2 ``__<hash>_<tool>``). Never parse
+    it: compare whole names against this function, or the hash against
+    ``hash_tool``.
+    """
     return hashed_backend_name(_APP_NAME, tool_name)
 
 
@@ -95,8 +101,9 @@ def _rewrite_spa_app_tool_calls(html: str) -> str:
     """Rewrite SPA's ``app___<tool>`` literals to fastmcp's hash form.
 
     fastmcp 3.2.4 dropped ``<app>___<tool>`` routing; the dispatcher now
-    only accepts ``<hex_hash>_<tool>`` (computed by
-    :func:`fastmcp.server.providers.addressing.hashed_backend_name`).
+    only accepts the hashed name
+    :func:`fastmcp.server.providers.addressing.hashed_backend_name` builds
+    (see :func:`_hashed`).
     Substitution happens once at module import so the source HTML stays
     diff-readable while the wire form is already addressed correctly.
 
