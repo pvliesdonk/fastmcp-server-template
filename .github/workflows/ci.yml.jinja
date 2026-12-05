@@ -394,7 +394,8 @@ jobs:
         with:
           # Pin Vale CLI version explicitly. Bump in lockstep with the
           # pre-commit hook `rev:` in .pre-commit-config.yaml — template-ci
-          # asserts the two stay synchronized.
+          # asserts the two stay synchronized. The style packs in .vale.ini
+          # are pinned too, because a newer pack can need a newer Vale.
           version: "3.14.2"
           # Skip the style-pack download when the cache above hit exactly.
           # This is the whole point of that step (#272): `vale sync` wipes and
