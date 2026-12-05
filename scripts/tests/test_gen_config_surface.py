@@ -2168,6 +2168,33 @@ class TestWizardHintOverrides:
         assert by_var["DEMO_MCP_TOOLS_ALLOW"]["label"] == "Tool allowlist (CSV)"
         assert by_var["DEMO_MCP_TOOLS_DENY"]["label"] == "Tool denylist (CSV)"
 
+    def test_host_supplied_auth_files_are_mounted_read_only(
+        self, fake_project, template_root
+    ):
+        """The server only reads the ACL and the bearer tokens file, so the
+        wizard mounts both `:ro` (#908): a writable mount would let a
+        compromised process rewrite scopes or secrets on the host."""
+        p = fake_project / ".copier-answers.yml"
+        p.write_text(
+            p.read_text(encoding="utf-8").replace(
+                "enable_authorization: false", "enable_authorization: true"
+            ),
+            encoding="utf-8",
+        )
+        answers = g.load_answers(fake_project)
+        pres = g.load_presentation(template_root, str(answers["env_prefix"]))
+        spec = json.loads(
+            g.render_wizard_spec(pres, g.collect_vars(fake_project, answers), answers)
+        )
+        by_var = {q.get("var"): q for q in spec["questions"]}
+        for name, container in (
+            ("DEMO_MCP_ACL_PATH", "/etc/demo-mcp/acl.toml"),
+            ("DEMO_MCP_BEARER_TOKENS_FILE", "/etc/demo-mcp/tokens.toml"),
+        ):
+            assert name in by_var, f"{name} produced no wizard question"
+            assert by_var[name]["dockerVolume"] == container
+            assert by_var[name]["dockerVolumeReadOnly"] is True
+
     def test_override_clears_the_inferred_shorthand(self, fake_project):
         vars_ = g.collect_vars(fake_project, g.load_answers(fake_project))
         overridden = [v for v in vars_ if v.suffix in ("TOOLS_ALLOW", "TOOLS_DENY")]
