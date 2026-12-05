@@ -1,6 +1,7 @@
 // Pure config-output generators. No DOM. All per-project data comes from
 // spec.meta; Docker path behaviour comes from per-question dockerVolume /
-// dockerPath. This file is template-owned and identical across all consumers.
+// dockerPath, with dockerVolumeReadOnly marking a dockerVolume mount :ro.
+// This file is template-owned and identical across all consumers.
 
 const FASTMCP_HOME = "/data/state/fastmcp";
 // The named state volume, mounted in every Docker/Compose artifact.
