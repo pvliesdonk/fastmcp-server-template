@@ -122,16 +122,20 @@ export function isVisible(q, answers) {
 const dockerHostPath = (q, answers) => (q.dockerVolume ? answers[q.id] : "");
 
 // Bind mounts for visible, answered dockerVolume questions:
-// [[hostPath, containerPath]].
+// [[hostPath, containerPath, readOnly]]. readOnly comes from the question's
+// dockerVolumeReadOnly, for a host path the server only reads.
 export function dockerVolumes(spec, answers) {
   const vols = [];
   for (const q of spec.questions) {
     if (!isVisible(q, answers)) continue;
     const host = dockerHostPath(q, answers);
-    if (host) vols.push([host, q.dockerVolume]);
+    if (host) vols.push([host, q.dockerVolume, q.dockerVolumeReadOnly === true]);
   }
   return vols;
 }
+
+// The `<container>[:ro]` half of a bind mount, shared by docker run and Compose.
+const mountTarget = (container, readOnly) => (readOnly ? `${container}:ro` : container);
 
 // Rewrite the env map for Docker/Compose output. A dockerVolume question's var
 // is fixed to its container path once the user supplies a host path, because
@@ -192,8 +196,8 @@ export function generateDockerRun(spec, answers, map) {
     `  -v ${SERVICE_VOLUME}`,
     `  -v ${STATE_VOLUME}`,
   ];
-  for (const [host, container] of dockerVolumes(spec, answers)) {
-    lines.push(`  -v ${shellQuote(host)}:${container}`);
+  for (const [host, container, readOnly] of dockerVolumes(spec, answers)) {
+    lines.push(`  -v ${shellQuote(host)}:${mountTarget(container, readOnly)}`);
   }
   for (const [k, v] of Object.entries(env)) lines.push(`  -e ${k}=${shellQuote(v)}`);
   lines.push(`  ${spec.meta.dockerImage}`);
@@ -207,8 +211,8 @@ export function generateDockerRun(spec, answers, map) {
 export function generateCompose(spec, answers, map) {
   const env = dockerEnvMap(spec, answers, map);
   const volLines = [`      - ${SERVICE_VOLUME}`, `      - ${STATE_VOLUME}`];
-  for (const [host, container] of dockerVolumes(spec, answers)) {
-    volLines.push(`      - ${yamlScalar(`${host}:${container}`)}`);
+  for (const [host, container, readOnly] of dockerVolumes(spec, answers)) {
+    volLines.push(`      - ${yamlScalar(`${host}:${mountTarget(container, readOnly)}`)}`);
   }
   const envLines = Object.entries(env).map(([k, v]) => `      ${k}: ${yamlScalar(v)}`).join("\n");
   return [

@@ -2056,6 +2056,29 @@ class TestWizardHintValidation:
         with pytest.raises(SystemExit, match="absolute container path"):
             g._validate_wizard_hint(self._var(**{key: "etc/app/acl.toml"}))
 
+    def test_read_only_is_a_known_key_beside_docker_volume(self):
+        g._validate_wizard_hint(
+            self._var(dockerVolume="/data/library", dockerVolumeReadOnly=True)
+        )
+        g._validate_wizard_hint(
+            self._var(dockerVolume="/data/library", dockerVolumeReadOnly=False)
+        )
+
+    @pytest.mark.parametrize("extra", [{}, {"dockerPath": "/data/state/x.db"}])
+    def test_read_only_without_docker_volume_raises(self, extra):
+        """Only a bind mount can be read-only; `dockerPath` never mounts."""
+        with pytest.raises(SystemExit, match="needs 'dockerVolume'"):
+            g._validate_wizard_hint(self._var(dockerVolumeReadOnly=True, **extra))
+
+    @pytest.mark.parametrize("value", ["true", "yes", 1, None])
+    def test_read_only_must_be_a_bool(self, value):
+        """A truthy string would otherwise pass for "on" here and fail the
+        schema's boolean type later, naming a question index, not the var."""
+        with pytest.raises(SystemExit, match="must be true or false"):
+            g._validate_wizard_hint(
+                self._var(dockerVolume="/data/library", dockerVolumeReadOnly=value)
+            )
+
 
 class TestWizardDockerPathQuestions:
     """`_var_question` emission of the two container-path keys (#261)."""
@@ -2102,6 +2125,18 @@ class TestWizardDockerPathQuestions:
     def test_neither_key_appears_when_unhinted(self):
         q = self._emitted(group="Authorization")
         assert "dockerVolume" not in q and "dockerPath" not in q
+
+    def test_read_only_true_is_emitted_beside_docker_volume(self):
+        q = self._emitted(dockerVolume="/data/library", dockerVolumeReadOnly=True)
+        assert q["dockerVolume"] == "/data/library"
+        assert q["dockerVolumeReadOnly"] is True
+
+    @pytest.mark.parametrize("extra", [{}, {"dockerVolumeReadOnly": False}])
+    def test_read_only_key_is_absent_unless_true(self, extra):
+        """False is the default; leaving the key out keeps existing specs
+        byte-identical, so `gen_config_surface.py --check` stays green."""
+        q = self._emitted(dockerVolume="/data/library", **extra)
+        assert "dockerVolumeReadOnly" not in q
 
     def test_a_control_skipped_var_emits_no_question_at_all(self):
         """`control: none` returns None before the keys are reached, so a

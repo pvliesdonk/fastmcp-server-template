@@ -909,7 +909,15 @@ _WIZARD_SHOW_IF: dict[str, dict[str, list[str]]] = {
 # typo silently promote a var to a primary, always-visible wizard question
 # instead of failing loudly.
 _KNOWN_WIZARD_HINT_KEYS = frozenset(
-    {"group", "when", "secret", "control", "dockerVolume", "dockerPath"}
+    {
+        "group",
+        "when",
+        "secret",
+        "control",
+        "dockerVolume",
+        "dockerPath",
+        "dockerVolumeReadOnly",
+    }
 )
 # The two container-path hints, mutually exclusive, each an absolute path.
 # `dockerVolume`: the answer is a HOST path, bind-mounted at this container
@@ -921,6 +929,10 @@ _KNOWN_WIZARD_HINT_KEYS = frozenset(
 # generators.js), which have implemented them since #170 while no hint
 # vocabulary could set either — the gap #261 closed.
 _DOCKER_PATH_HINT_KEYS = ("dockerVolume", "dockerPath")
+# A bool beside `dockerVolume`: the wizard appends `:ro` to that bind mount,
+# for a host path the server only reads (an operator's own documents, #906).
+# Omitted from the spec unless true, so existing specs stay byte-identical.
+_DOCKER_READ_ONLY_HINT_KEY = "dockerVolumeReadOnly"
 # `emit`: a `wizard_routing` option already emits this var (no question of
 # its own). `none`: documented in the env artifacts, no wizard control at
 # all — the parallel of `emit` for a var nothing routes for (e.g. a
@@ -1014,6 +1026,19 @@ def _validate_docker_path_hints(var: Var) -> None:
             raise SystemExit(
                 f"ERROR: {var.name} wizard {key!r} must be an absolute "
                 f"container path, got {value!r}."
+            )
+    if _DOCKER_READ_ONLY_HINT_KEY in var.wizard:
+        read_only = var.wizard[_DOCKER_READ_ONLY_HINT_KEY]
+        if not isinstance(read_only, bool):
+            raise SystemExit(
+                f"ERROR: {var.name} wizard {_DOCKER_READ_ONLY_HINT_KEY!r} "
+                f"must be true or false, got {read_only!r}."
+            )
+        if "dockerVolume" not in var.wizard:
+            raise SystemExit(
+                f"ERROR: {var.name} wizard {_DOCKER_READ_ONLY_HINT_KEY!r} "
+                "needs 'dockerVolume' — only a bind mount can be read-only, "
+                "and dockerPath never mounts."
             )
 
 
@@ -1146,6 +1171,8 @@ def _var_question(
             # literal token. Nothing else in the spec is substituted, so this
             # is the one place `render_wizard_spec` needs the substituter.
             question[key] = sub(str(var.wizard[key]))
+    if var.wizard.get(_DOCKER_READ_ONLY_HINT_KEY) is True:
+        question[_DOCKER_READ_ONLY_HINT_KEY] = True
     return question
 
 
