@@ -121,6 +121,10 @@ def done_by(package: dict[str, Any], repo: str, cut: datetime | None) -> bool:
     items = members(package, repo)
     if any(item["state"] != "closed" for item in items):
         return False
+    # Exact bound on purpose: members close through their own merges, which
+    # precede the release PR's merge commit the tag points at. Slack would
+    # credit work merged just after the tag; a member closed by the release
+    # PR itself (kept out of packages by the releasing skill) waits one cut.
     if cut and any(timestamp(item["closed_at"]) > cut for item in items):
         return False
     return any(
@@ -147,6 +151,11 @@ def warn(milestones: list[dict[str, Any]], repo: str) -> None:
             report(
                 f"Package {package['title']}: {package['open_issues']} open "
                 "item(s); a stable cut leaves it open"
+            )
+        elif package["closed_issues"]:
+            report(
+                f"Package {package['title']}: every item closed, none completed "
+                "or merged; no cut closes it, so close it by hand"
             )
 
 

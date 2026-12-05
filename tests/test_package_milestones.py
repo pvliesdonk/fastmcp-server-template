@@ -268,6 +268,17 @@ def test_warning_names_what_a_cut_closes_and_leaves(
     assert not tracker.mutations
 
 
+def test_warning_names_a_package_closed_without_shipping(
+    tracker: Tracker, capsys: pytest.CaptureFixture[str]
+) -> None:
+    tracker.items = [item(41, 20, closed_at=BEFORE, reason="not_planned")]
+    packages.run("warn", "owner/repo")
+    assert (
+        "Package 020 second: every item closed, none completed or merged"
+        in capsys.readouterr().out
+    )
+
+
 def test_tag_time_reads_the_tag_commit(monkeypatch: pytest.MonkeyPatch) -> None:
     calls: list[list[str]] = []
 
