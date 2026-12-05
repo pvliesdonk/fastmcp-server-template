@@ -213,7 +213,8 @@ export function generateCompose(spec, answers, map) {
   const env = dockerEnvMap(spec, answers, map);
   const volLines = [`      - ${SERVICE_VOLUME}`, `      - ${STATE_VOLUME}`];
   for (const [host, container, readOnly] of dockerVolumes(spec, answers)) {
-    volLines.push(`      - ${yamlScalar(`${host}:${mountTarget(container, readOnly)}`)}`);
+    const mount = `${host}:${mountTarget(container, readOnly)}`;
+    volLines.push(`      - ${yamlScalar(mount)}`);
   }
   const envLines = Object.entries(env).map(([k, v]) => `      ${k}: ${yamlScalar(v)}`).join("\n");
   return [

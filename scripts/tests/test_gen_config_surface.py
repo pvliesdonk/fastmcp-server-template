@@ -2067,17 +2067,17 @@ class TestWizardHintValidation:
     @pytest.mark.parametrize("extra", [{}, {"dockerPath": "/data/state/x.db"}])
     def test_read_only_without_docker_volume_raises(self, extra):
         """Only a bind mount can be read-only; `dockerPath` never mounts."""
+        var = self._var(dockerVolumeReadOnly=True, **extra)
         with pytest.raises(SystemExit, match="needs 'dockerVolume'"):
-            g._validate_wizard_hint(self._var(dockerVolumeReadOnly=True, **extra))
+            g._validate_wizard_hint(var)
 
     @pytest.mark.parametrize("value", ["true", "yes", 1, None])
     def test_read_only_must_be_a_bool(self, value):
         """A truthy string would otherwise pass for "on" here and fail the
         schema's boolean type later, naming a question index, not the var."""
+        var = self._var(dockerVolume="/data/library", dockerVolumeReadOnly=value)
         with pytest.raises(SystemExit, match="must be true or false"):
-            g._validate_wizard_hint(
-                self._var(dockerVolume="/data/library", dockerVolumeReadOnly=value)
-            )
+            g._validate_wizard_hint(var)
 
 
 class TestWizardDockerPathQuestions:
