@@ -348,6 +348,20 @@ jobs:
         working-directory: /tmp/smoke
         run: uv run --no-sync --no-build pytest -x -q
 
+      - name: served skills over a real skill
+        # The pristine render bundles no skill, so test_served_skills.py skips
+        # its parametrised tests there.  Copy the fixture skill in, run the
+        # module (4 passed), prove the wheel ships the folder, then restore
+        # /tmp/smoke exactly: later steps derive variants from it.
+        working-directory: /tmp/smoke
+        run: |
+          mkdir src/smoke_mcp/skills
+          cp -R "$GITHUB_WORKSPACE/tests/fixtures/served-skill/demo-guide" src/smoke_mcp/skills/
+          uv run --no-sync --no-build pytest -q tests/test_served_skills.py
+          uv build --wheel
+          unzip -l dist/*.whl | grep -q 'smoke_mcp/skills/demo-guide/SKILL.md'
+          rm -rf src/smoke_mcp/skills dist
+
       - name: required-var variant (env(required=True) + config_contract_env)
         # A copy of the smoke project with config.py's shipped `api_token`
         # example uncommented (`env(..., required=True)`) and the variable
