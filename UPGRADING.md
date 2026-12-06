@@ -315,60 +315,10 @@ Steps: [upgrading/v11.7.md](upgrading/v11.7.md).
 
 Steps: [upgrading/v11.8.md](upgrading/v11.8.md).
 
-## Unreleased - Agent skills served over MCP
+## v11.9 - Agent skills served over MCP
 
-The server now serves the agent skills bundled in its package over MCP
-(SEP-2640): `make_server` hands `src/<package>/skills/` to pvl-core's
-`register_skills`, which moves the `fastmcp-pvl-core` floor to 10.3.0 and
-with it FastMCP to 4.2.2 or later. Without that folder nothing new is
-served. `docs/contribute/served-skills.md` covers adding a skill, and the
-new `tests/test_served_skills.py` checks each one you bundle.
+Steps: [upgrading/v11.9.md](upgrading/v11.9.md).
 
-`.claude-plugin/` is seeded once, so `copier update` leaves your plugin
-alone. If your plugin ships skills under `.claude-plugin/plugin/skills/`,
-**after updating** move each one the server can serve into the package, so
-that one copy remains:
+## Unreleased
 
-1. Move the skill, which also deletes the plugin copy:
-
-   ```bash
-   mkdir -p src/<package>/skills
-   git mv .claude-plugin/plugin/skills/<name> src/<package>/skills/<name>
-   ```
-
-   Leave a skill in the plugin only when the server cannot serve it, such
-   as one for getting the server running in the first place.
-2. Where a skill is about tools a deployment can hide (write tools in a
-   read-only mode, or tools an operator can deny), declare them in its
-   frontmatter as one string, not a YAML list:
-
-   ```yaml
-   metadata:
-     requires-tools: search_notes read_note
-   ```
-
-   The server then serves the skill only while all of them are exposed.
-3. If your default configuration hides a tool a skill names, add the
-   variables that expose it to the `[tool.docs-reference.env]` table in
-   `pyproject.toml`; the new tests build the server from that table. A
-   fresh render has no such table: create it inside the
-   `PROJECT-DOCS-CHECKS-START` / `PROJECT-DOCS-CHECKS-END` block, or the
-   `template-conformance` push hook rejects it.
-4. Run `uv run pytest tests/test_served_skills.py` and fix what it reports:
-   a folder named differently from its skill, a file past Claude's scan
-   limits, or a required tool that the server does not expose.
-5. Regenerate the reference and commit the result, because the page now
-   lists each skill's resources:
-
-   ```bash
-   uv run python scripts/gen_reference.py
-   git add docs/reference/resources.md
-   ```
-6. Point the "Skills" section of `.claude-plugin/plugin/README.md` at
-   `src/<package>/skills/`, as the template's copy now does.
-
-Claude Code users who installed the plugin then get the skill from the
-server, which works only where Claude Code supports skills over MCP: a
-public beta from v2.1.331, unavailable in `claude -p`, cloud sessions and
-the Agent SDK, and off by default for Team and Enterprise organisations.
-The served-skills page lists every exception.
+_Nothing yet._
