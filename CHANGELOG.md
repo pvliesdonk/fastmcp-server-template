@@ -2,6 +2,19 @@
 
 ## v11.9.0 (2026-12-06)
 
+- #916 fix: skip hidden folders when the served-skills test lists bundled skills
+- #915 feat: serve agent skills over MCP from the package
+- #905 chore(deps): update dependency renovatebot/github-action to v48
+- #903 chore(deps): update dependency anchore/sbom-action to v0.24.4
+- #902 chore(deps): update dependency dataaxiom/ghcr-cleanup-action to v1.3.0
+- #900 chore(deps): update dependency astral-sh/setup-uv to v10.4.2
+- #899 chore(deps): update github/codeql-action digest to 915412f
+- #894 chore(deps): update dependency sonarsource/sonarqube-scan-action to v8.5.1
+- #893 chore(deps): update anthropics/claude-code-action digest to d305b0f
+
+
+## v11.9.0 (2026-12-06)
+
 - #915 feat: serve agent skills over MCP from the package
 
 
