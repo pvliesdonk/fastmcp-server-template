@@ -23,8 +23,9 @@ A skill is a folder with a `SKILL.md` in it, written for the model, such as a lo
     ---
     ```
 
-3. Put any further files the skill reads next to `SKILL.md`. Every file in the folder is served.
+3. Put any further files the skill reads next to `SKILL.md`. Every file in the folder is served, so keep Python modules and other files the model does not need out of a skill folder.
 4. Run `uv run pytest tests/test_served_skills.py`.
+5. Regenerate the reference with `uv run python scripts/gen_reference.py` and commit `docs/reference/resources.md`. The page lists `skill://<name>/SKILL.md` and `skill://<name>/_manifest` for each skill, so a new, renamed or removed skill makes it stale, and the `gen-reference` pre-commit hook and CI's reference check fail until you do.
 
 Skills are read one level down only, from the folders that hold a `SKILL.md`; hidden folders are skipped. A skill folder that is or contains a symlink, a folder named differently from its skill, and a skill name registered twice each make `make_server` raise `ConfigurationError`.
 
@@ -40,14 +41,14 @@ An instructions snippet that names a gated skill's URI takes the same tools in i
 
 ## The tests
 
-`tests/test_served_skills.py` is template-owned. It builds the widest server: the environment from the `[tool.docs-reference.env]` table in `pyproject.toml` (the one `scripts/gen_reference.py` reads) and the `config_contract_env` fixture, built for the HTTP transport. Against that server it checks that:
+`tests/test_served_skills.py` is template-owned. It builds the widest server: the environment from the `[tool.docs-reference.env]` table in `pyproject.toml` (the one `scripts/gen_reference.py` reads) and the project's `config_contract_env` fixture when `tests/conftest.py` has one, built for the HTTP transport. Against that server it checks that:
 
 - the served skills are exactly the folders under `skills/`, or, with none, that the server advertises no skills extension;
 - every file of each skill reads back over MCP byte for byte;
-- each skill fits Claude's scan limits below;
-- every name in a skill's `requires-tools` is a tool that server exposes.
+- each skill fits Claude's scan limits below, counting every file in the folder, including the types Claude does not count, so a skill that passes fits;
+- every name in a skill's `requires-tools` is a tool that server exposes (`test_required_tools_are_exposed_by_the_widest_server`).
 
-A skill gated on a tool the widest server hides is not served there, so it fails these tests. When a project hides tools by default, such as write tools in a read-only mode, the variables that expose them belong in `[tool.docs-reference.env]`; the reference pages then document those tools too.
+A skill gated on a tool the widest server hides is not served there, so it fails these tests. When a project hides tools by default, such as write tools in a read-only mode, the variables that expose them belong in `[tool.docs-reference.env]`; the reference pages then document those tools too. A fresh render has no such table: create it inside the `PROJECT-DOCS-CHECKS-START` / `PROJECT-DOCS-CHECKS-END` block of `pyproject.toml`, or the `template-conformance` push hook rejects it as drift.
 
 ## Claude's limits
 

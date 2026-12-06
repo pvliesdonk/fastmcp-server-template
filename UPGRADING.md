@@ -350,11 +350,21 @@ that one copy remains:
    The server then serves the skill only while all of them are exposed.
 3. If your default configuration hides a tool a skill names, add the
    variables that expose it to the `[tool.docs-reference.env]` table in
-   `pyproject.toml`; the new tests build the server from that table.
+   `pyproject.toml`; the new tests build the server from that table. A
+   fresh render has no such table: create it inside the
+   `PROJECT-DOCS-CHECKS-START` / `PROJECT-DOCS-CHECKS-END` block, or the
+   `template-conformance` push hook rejects it.
 4. Run `uv run pytest tests/test_served_skills.py` and fix what it reports:
    a folder named differently from its skill, a file past Claude's scan
    limits, or a required tool that the server does not expose.
-5. Point the "Skills" section of `.claude-plugin/plugin/README.md` at
+5. Regenerate the reference and commit the result, because the page now
+   lists each skill's resources:
+
+   ```bash
+   uv run python scripts/gen_reference.py
+   git add docs/reference/resources.md
+   ```
+6. Point the "Skills" section of `.claude-plugin/plugin/README.md` at
    `src/<package>/skills/`, as the template's copy now does.
 
 Claude Code users who installed the plugin then get the skill from the
