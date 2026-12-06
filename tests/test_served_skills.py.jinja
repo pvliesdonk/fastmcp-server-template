@@ -7,6 +7,9 @@ set) and the list test asserts the server advertises no skills extension.
 
 The size limits are what Claude Code scans in a served skill; see pvl-core's
 ``docs/reference/fastmcp-skills.md``.
+
+The template's own CI copies one demo skill in and requires ``4 passed``
+from this module, so a test added here changes that count.
 """
 
 from __future__ import annotations
@@ -25,10 +28,15 @@ from {{ python_module }}.server import make_server
 if TYPE_CHECKING:
     from fastmcp import FastMCP
 
+SKILLS_ROOT = Path({{ python_module }}.__file__).parent / "skills"
+# register_skills skips hidden folders; Path.glob does not, so skip them here.
+BUNDLED = sorted(
+    p.parent.name
+    for p in SKILLS_ROOT.glob("*/SKILL.md")
+    if not p.parent.name.startswith(".")
+)
 # Claude Code's scan limits per served skill: pvl-core's
 # docs/reference/fastmcp-skills.md, "Claude Code as the client".
-SKILLS_ROOT = Path({{ python_module }}.__file__).parent / "skills"
-BUNDLED = sorted(p.parent.name for p in SKILLS_ROOT.glob("*/SKILL.md"))
 MAX_FILE_BYTES = 100_000
 MAX_SKILL_BYTES = 400_000
 EXTENSION_ID = "io.modelcontextprotocol/skills"
