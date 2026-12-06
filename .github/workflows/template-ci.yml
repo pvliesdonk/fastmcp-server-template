@@ -362,9 +362,10 @@ jobs:
         run: |
           mkdir src/smoke_mcp/skills
           cp -R "$GITHUB_WORKSPACE/tests/fixtures/served-skill/demo-guide" src/smoke_mcp/skills/
-          out=$(uv run --no-sync --no-build pytest -q tests/test_served_skills.py)
+          out=$(uv run --no-sync --no-build pytest -q tests/test_served_skills.py) \
+            || { echo "$out"; exit 1; }
           echo "$out"
-          grep -q '4 passed' <<<"$out" \
+          grep -qE '(^|[^0-9])4 passed' <<<"$out" \
             || { echo "::error::test_served_skills.py did not report 4 passed"; exit 1; }
           wheel_dir=$(mktemp -d)
           uv build --wheel --out-dir "$wheel_dir"
