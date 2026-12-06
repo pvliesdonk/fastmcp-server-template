@@ -184,11 +184,21 @@ November 2026 unless tagged otherwise.
 | template #868 (client member) | template #851 | a client member's variables must stay out of the server's manifests `derived` |
 | pvliesdonk/markdown-vault-mcp#1942 | template #839 | the template-owned build pin |
 | pvliesdonk/markdown-vault-mcp#1602 | pvl-core#362 | the search tool catalog |
+| pvliesdonk/scholar-mcp#825 (serve the scholar-workflow skill) | pvl-core#698, template #914 | scholar takes `register_skills` and the package `skills/` folder through `copier update`, not as its own wiring (evidenced: the GitHub dependency API, read 6 December 2026) |
 
 Inside each repository, the feature order of the workspace roles (#864 to
 #869) and the order of refinement issues (template #861 and #863;
 pvl-core#554 after research #555, and #556 after #554) are encoded the
 same way.
+
+**Served skills, not yet encoded** (read 6 December 2026; the graph holds
+only the scholar#825 row above):
+
+| Blocked issue | Blocked by | Why |
+|---|---|---|
+| pvl-core#698 (served-skills helpers; merged as #703, released in 10.3.0) | pvl-core#701 (Python 3.11; merged as #702) | FastMCP 4.2 needs Python 3.11, and `register_skills` needs FastMCP 4.2.2 |
+| template #914 (serve a project's skills) | pvl-core#698 | the template's `make_server` calls `register_skills`, so its floor is pvl-core 10.3.0 |
+| pvliesdonk/scholar-mcp#824 (revise the scholar-workflow skill) | pvliesdonk/scholar-mcp#825 | the revision lands in the served copy; no scholar stable release falls between the two, so no release serves the unrevised skill (#825: "The skill's content is the revision tracked in #824") |
 
 **Not encodable here** (outside this session's repositories, or not a
 blocking relation):
@@ -300,3 +310,11 @@ ahead".
 
 - **Service signature.** The unknown on calling a project's `Service` is
   closed by #727: an `UPGRADING.md` note, not a signature-tolerant call.
+
+### 6 December 2026: served-skills chain
+
+- **Map.** The chain pvl-core#701, pvl-core#698, template #914,
+  pvliesdonk/scholar-mcp#825, then #824 joined the map. pvl-core#701 and
+  #698 closed on 6 December 2026, and pvl-core 10.3.0 carries
+  `register_skills`. Only scholar#825's two edges are native dependencies;
+  the other three rows wait to be encoded.
