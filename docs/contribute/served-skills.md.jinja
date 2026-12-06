@@ -45,7 +45,7 @@ An instructions snippet that names a gated skill's URI takes the same tools in i
 
 - the served skills are exactly the folders under `skills/`, or, with none, that the server advertises no skills extension;
 - every file of each skill reads back over MCP byte for byte;
-- each skill stays within Claude's scan limits below, measured over every file in its folder, even the types Claude skips;
+- each skill fits Claude's scan limits below (the test measures every file, even the types Claude skips);
 - every name in a skill's `requires-tools` is a tool that server exposes (`test_required_tools_are_exposed_by_the_widest_server`).
 
 A skill gated on a tool the widest server hides is not served there, so it fails these tests. When a project hides tools by default, such as write tools in a read-only mode, the variables that expose them belong in `[tool.docs-reference.env]`; the reference pages then document those tools too. A fresh render has no such table: create it inside the `PROJECT-DOCS-CHECKS-START` / `PROJECT-DOCS-CHECKS-END` block of `pyproject.toml`, or the `template-conformance` push hook rejects it as drift.
