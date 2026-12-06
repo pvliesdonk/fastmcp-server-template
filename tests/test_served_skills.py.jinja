@@ -45,18 +45,39 @@ def _docs_reference_env() -> dict[str, str]:
     return {str(key): str(value) for key, value in table.items()}
 
 
+def _preset_contract_env(
+    request: pytest.FixtureRequest, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Set every variable the project's ``config_contract_env`` returns.
+
+    The fixture in the project's ``tests/conftest.py`` supplies values for
+    the variables its ``from_env`` reads with ``env(..., required=True)``.
+    Resolved via ``getfixturevalue`` so a ``conftest.py`` that predates the
+    fixture keeps passing with nothing preset.  Repeated verbatim in every
+    template-owned test that builds from the environment rather than
+    imported: a sibling import only resolves when ``tests/`` is not a package.
+    """
+    try:
+        env = request.getfixturevalue("config_contract_env")
+    except pytest.FixtureLookupError:
+        return
+    for key, value in dict(env).items():
+        monkeypatch.setenv(key, value)
+
+
 @pytest.fixture
 def widest_server(
-    monkeypatch: pytest.MonkeyPatch, config_contract_env: dict[str, str]
+    request: pytest.FixtureRequest, monkeypatch: pytest.MonkeyPatch
 ) -> FastMCP:
     """Build the every-tool-visible server ``scripts/gen_reference.py`` uses.
 
-    Sets each ``[tool.docs-reference.env]`` entry and each
-    ``config_contract_env`` entry, then builds for the HTTP transport.  Sync,
+    Sets each ``[tool.docs-reference.env]`` entry, then the project's
+    ``config_contract_env``, and builds for the HTTP transport.  Sync,
     because ``finalize_instructions`` refuses to run in a running event loop.
     """
-    for key, value in {**_docs_reference_env(), **config_contract_env}.items():
+    for key, value in _docs_reference_env().items():
         monkeypatch.setenv(key, value)
+    _preset_contract_env(request, monkeypatch)
     return make_server(transport="http")
 
 
@@ -73,7 +94,11 @@ async def test_skills_list_names_the_bundled_skills(widest_server: FastMCP) -> N
             assert EXTENSION_ID not in extensions
             return
         served = sorted(s.frontmatter.name for s in await client.list_skills())
-    assert served == BUNDLED
+    assert served == BUNDLED, (
+        "the served skills differ from the bundled folders; a skill whose "
+        "requires-tools names a tool the widest server hides is not served "
+        "(expose that tool in [tool.docs-reference.env])"
+    )
 
 
 @pytest.mark.parametrize("folder", BUNDLED)
@@ -86,25 +111,29 @@ async def test_skill_reads_back_byte_for_byte(
     on_disk = {
         path.relative_to(SKILLS_ROOT / folder).as_posix(): path.read_bytes()
         for path in (SKILLS_ROOT / folder).rglob("*")
-        if path.is_file() and "__pycache__" not in path.parts
+        if path.is_file()
     }
     assert dict(skill.files) == on_disk
 
 
 @pytest.mark.parametrize("folder", BUNDLED)
 def test_skill_fits_claude_scan_limits(folder: str) -> None:
-    """Claude Code refuses to load a skill past its per-file or per-skill scan."""
+    """Claude Code refuses to load a skill past its per-file or per-skill scan.
+
+    Conservative: it counts every file, although Claude does not count some
+    types (images, fonts, lock files), so a skill that passes here fits.
+    """
     sizes = {
         path: path.stat().st_size
         for path in (SKILLS_ROOT / folder).rglob("*")
-        if path.is_file() and "__pycache__" not in path.parts
+        if path.is_file()
     }
     assert max(sizes.values()) <= MAX_FILE_BYTES, f"{folder}: a file is too large"
     assert sum(sizes.values()) <= MAX_SKILL_BYTES, f"{folder}: skill is too large"
 
 
 @pytest.mark.parametrize("folder", BUNDLED)
-async def test_required_tools_are_registered(
+async def test_required_tools_are_exposed_by_the_widest_server(
     widest_server: FastMCP, folder: str
 ) -> None:
     """A skill's ``requires-tools`` all name tools the widest server exposes."""
@@ -116,4 +145,8 @@ async def test_required_tools_are_registered(
     async with Client(widest_server) as client:
         registered = {tool.name for tool in await client.list_tools()}
     unknown = sorted(set(wanted) - registered)
-    assert not unknown, f"skill {folder!r} requires unknown tools: {unknown}"
+    assert not unknown, (
+        f"skill {folder!r} requires tools the widest-surface server does not "
+        f"expose: {unknown}; if they are hidden by default, expose them in "
+        "[tool.docs-reference.env]"
+    )
