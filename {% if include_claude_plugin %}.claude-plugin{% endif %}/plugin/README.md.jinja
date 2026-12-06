@@ -17,5 +17,12 @@ reject them).
 
 ## Skills
 
-Drop skill directories under `skills/` (each with a `SKILL.md`) to ship
-agent guidance alongside the server. None are scaffolded by default.
+Serve agent skills from the server, not from this plugin: put each skill
+folder under `src/{{ python_module }}/skills/`, and any MCP host that
+supports served skills can load it, not only Claude Code users who install
+the plugin. [Served skills](../../docs/contribute/served-skills.md) has the
+steps.
+
+Keep a skill in this plugin's `skills/` folder (a directory with a
+`SKILL.md`) only when the server cannot serve it, such as one for getting
+the server running in the first place. None are scaffolded by default.

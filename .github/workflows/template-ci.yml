@@ -348,6 +348,31 @@ jobs:
         working-directory: /tmp/smoke
         run: uv run --no-sync --no-build pytest -x -q
 
+      - name: served skills over a real skill
+        # The pristine render bundles no skill, so test_served_skills.py skips
+        # its parametrised tests there.  Copy the fixture skill in, run the
+        # module (4 passed), prove the wheel ships the folder, then restore
+        # /tmp/smoke exactly: later steps derive variants from it.  The pytest
+        # output is captured and must say `4 passed`, so a skip cannot pass.
+        # The wheel goes to a directory outside the render (as the publish
+        # check does), so no dist/ lands in the shared tree.  The wheel
+        # listing is captured before grep reads it: `grep -q` stops at the
+        # first match, so a piped unzip could die of SIGPIPE.
+        working-directory: /tmp/smoke
+        run: |
+          mkdir src/smoke_mcp/skills
+          cp -R "$GITHUB_WORKSPACE/tests/fixtures/served-skill/demo-guide" src/smoke_mcp/skills/
+          out=$(uv run --no-sync --no-build pytest -q tests/test_served_skills.py) \
+            || { echo "$out"; exit 1; }
+          echo "$out"
+          grep -qE '(^|[^0-9])4 passed' <<<"$out" \
+            || { echo "::error::test_served_skills.py did not report 4 passed"; exit 1; }
+          wheel_dir=$(mktemp -d)
+          uv build --wheel --out-dir "$wheel_dir"
+          listing=$(unzip -l "$wheel_dir"/*.whl)
+          grep -q 'smoke_mcp/skills/demo-guide/SKILL.md' <<<"$listing"
+          rm -rf src/smoke_mcp/skills "$wheel_dir"
+
       - name: required-var variant (env(required=True) + config_contract_env)
         # A copy of the smoke project with config.py's shipped `api_token`
         # example uncommented (`env(..., required=True)`) and the variable
