@@ -13,11 +13,6 @@
 - #893 chore(deps): update anthropics/claude-code-action digest to d305b0f
 
 
-## v11.9.0 (2026-12-06)
-
-- #915 feat: serve agent skills over MCP from the package
-
-
 ## v11.8.0 (2026-12-05)
 
 - #912 feat(vale): pin the Google, proselint and write-good style packs
