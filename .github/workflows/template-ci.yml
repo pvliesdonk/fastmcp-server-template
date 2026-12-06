@@ -352,14 +352,17 @@ jobs:
         # The pristine render bundles no skill, so test_served_skills.py skips
         # its parametrised tests there.  Copy the fixture skill in, run the
         # module (4 passed), prove the wheel ships the folder, then restore
-        # /tmp/smoke exactly: later steps derive variants from it.
+        # /tmp/smoke exactly: later steps derive variants from it.  The wheel
+        # listing is captured before grep reads it: `grep -q` stops at the
+        # first match, so a piped unzip could die of SIGPIPE.
         working-directory: /tmp/smoke
         run: |
           mkdir src/smoke_mcp/skills
           cp -R "$GITHUB_WORKSPACE/tests/fixtures/served-skill/demo-guide" src/smoke_mcp/skills/
           uv run --no-sync --no-build pytest -q tests/test_served_skills.py
           uv build --wheel
-          unzip -l dist/*.whl | grep -q 'smoke_mcp/skills/demo-guide/SKILL.md'
+          listing=$(unzip -l dist/*.whl)
+          grep -q 'smoke_mcp/skills/demo-guide/SKILL.md' <<<"$listing"
           rm -rf src/smoke_mcp/skills dist
 
       - name: required-var variant (env(required=True) + config_contract_env)
