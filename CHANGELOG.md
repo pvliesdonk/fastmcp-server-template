@@ -1,5 +1,13 @@
 # Changelog
 
+## v11.10.0 (2026-12-07)
+
+- #923 feat(deps): raise the fastmcp-pvl-core floor to 10.5.0
+- #921 docs: say that published descriptions must pass the docs prose rules
+- #920 fix(release): push the release commit and its tag atomically
+- #917 docs: drop the duplicate v11.9.0 changelog section
+
+
 ## v11.9.0 (2026-12-06)
 
 - #916 fix: skip hidden folders when the served-skills test lists bundled skills
