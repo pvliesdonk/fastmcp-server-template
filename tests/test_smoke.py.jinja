@@ -91,9 +91,8 @@ async def test_get_server_info_tool_registered(client: Client[Any]) -> None:
     The default scaffold registers the helper without an upstream provider,
     so the response carries ``server_name``, ``server_version``,
     ``core_version`` and pvl-core's ``deployment`` block — no ``upstream``
-    block. Projects that wire an
-    upstream provider inside the ``DOMAIN-UPSTREAM`` sentinel in
-    ``server.py`` extend this contract.
+    block. Projects that wire an upstream provider inside the
+    ``DOMAIN-UPSTREAM`` sentinel in ``server.py`` extend this contract.
     """
     tools = {t.name for t in await client.list_tools()}
     assert "get_server_info" in tools
