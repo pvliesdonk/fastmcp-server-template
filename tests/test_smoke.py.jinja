@@ -106,7 +106,9 @@ async def test_get_server_info_tool_registered(client: Client[Any]) -> None:
     assert payload["server_name"] == "{{ project_name }}"
     assert "server_version" in payload
     assert "core_version" in payload
-    assert set(payload["deployment"]) == {
+    # A superset check: a later 10.x may add fields to the block, and that
+    # must not fail this test before the template catches up.
+    assert set(payload["deployment"]) >= {
         "read_only",
         "hidden_tags",
         "hidden_tools",
