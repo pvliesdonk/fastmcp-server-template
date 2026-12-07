@@ -663,7 +663,7 @@ tasks = [
 
 [[package]]
 name = "fastmcp-pvl-core"
-version = "10.3.0"
+version = "10.5.0"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "fastmcp", extra = ["tasks"] },
@@ -672,9 +672,9 @@ dependencies = [
     { name = "opentelemetry-api" },
     { name = "uvicorn" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/4a/5d/6ed226a16ad106656d911e75ae0a8533659838e540229350f90b0d9d47b0/fastmcp_pvl_core-10.3.0.tar.gz", hash = "sha256:27faac6e91fcb507f13f2760945efed8a718a5ff94665d21b3e367fe9f50c610", size = 698093, upload-time = "2026-12-06T14:50:29.207Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/cd/62/41c3fb06934d2336bd7d09bfc96a940b52c5dac9a0f754a8729689c40954/fastmcp_pvl_core-10.5.0.tar.gz", hash = "sha256:ad48626d76a4f06901577d9a1a295eb2586e0190a54f03519d6ac05c54bdfae8", size = 704855, upload-time = "2026-12-07T06:38:43.717Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/f0/97/776eaa6c6d4417e9c4dc7dbdd12347ebad4ff3769c0a6c25dd362407173a/fastmcp_pvl_core-10.3.0-py3-none-any.whl", hash = "sha256:459bb344d8977c70deb5628495cbdc95fe31338494f6b120b62d340a884cec86", size = 203916, upload-time = "2026-12-06T14:50:27.468Z" },
+    { url = "https://files.pythonhosted.org/packages/01/68/59055fc24f50c4be8c5a619c239bb31830ce72f695b5c141499ef0ebc9da/fastmcp_pvl_core-10.5.0-py3-none-any.whl", hash = "sha256:00e4a411fbd84470570d706e63487e45462c77f04061df96aac15cb8e4bc805e", size = 208229, upload-time = "2026-12-07T06:38:42.437Z" },
 ]
 
 [[package]]
@@ -698,7 +698,7 @@ dependencies = [
 [package.metadata]
 requires-dist = [
     { name = "copier" },
-    { name = "fastmcp-pvl-core", specifier = ">=10.3.0,<11" },
+    { name = "fastmcp-pvl-core", specifier = ">=10.5.0,<11" },
     { name = "jinja2" },
     { name = "jsonschema" },
     { name = "mypy" },

@@ -20,7 +20,7 @@ dependencies = [
     "types-jsonschema",
     # Must equal the fastmcp-pvl-core pin in pyproject.toml.jinja;
     # scripts/tests/test_tooling_env.py holds the two together.
-    "fastmcp-pvl-core>=10.3.0,<11",
+    "fastmcp-pvl-core>=10.5.0,<11",
 ]
 
 [tool.uv]
